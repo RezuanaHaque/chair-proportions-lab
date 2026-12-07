@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chair Proportions Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script type="importmap">
+    {"imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }}
+  </script>
+</head>
+<body>
+<div class="shell">
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M9 4v24M9 17h14v11M9 17V4M23 17V10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Chair Proportions Lab</div>
+        <div class="brand-sub">CPS 5745 · meshes + 3 datasets</div>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" data-tab="geometry" aria-selected="true"><span class="ti">◫</span>Geometry</button>
+      <button role="tab" data-tab="bodies" aria-selected="false"><span class="ti">⟂</span>Bodies &amp; fit</button>
+      <button role="tab" data-tab="market" aria-selected="false"><span class="ti">◎</span>IKEA market</button>
+      <button role="tab" data-tab="sales" aria-selected="false"><span class="ti">↗</span>Store sales</button>
+      <button role="tab" data-tab="sources" aria-selected="false"><span class="ti">≡</span>Data &amp; sources</button>
+    </nav>
+
+    <div class="side-block">
+      <div class="side-label">Mesh</div>
+      <div id="mesh-cards" class="mesh-cards" role="radiogroup" aria-label="Mesh selector"></div>
+    </div>
+    <p class="side-foot">Mesh units have no physical scale. Only ratios, or clearly labelled hypothetical scaling, connect them to centimetres.</p>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="tab-title">Geometry</h1>
+        <p id="tab-desc" class="tab-desc"></p>
+      </div>
+      <div class="kpis" id="kpis" aria-live="polite"></div>
+    </header>
+
+    <!-- GEOMETRY -->
+    <section class="tabpanel" id="tab-geometry" role="tabpanel">
+      <div class="g-viewer-row">
+        <div class="card viewer-card">
+          <div class="card-head">
+            <h3 id="viewer-title">3D view</h3>
+            <div class="toolbar" role="group" aria-label="Camera">
+              <button data-view="iso" class="on">Iso</button><button data-view="front">Front</button><button data-view="side">Side</button><button data-view="top">Top</button>
+              <span class="sep"></span>
+              <button id="toggle-box" aria-pressed="true" class="on">Box</button>
+              <button id="toggle-seat" aria-pressed="true" class="on">Seat plane</button>
+              <button id="toggle-spin" aria-pressed="false">Spin</button>
+            </div>
+          </div>
+          <div id="viewer" aria-label="Interactive 3D chair mesh. Drag to rotate, scroll to zoom."></div>
+          <p class="hint">Drag to rotate · scroll to zoom · right-drag to pan · <i class="sw x"></i>X width <i class="sw y"></i>Y depth <i class="sw z"></i>Z height <i class="sw s"></i>estimated seat</p>
+        </div>
+        <div class="card">
+          <h3>Measurements</h3>
+          <table class="measure" id="measure"></table>
+          <div id="seat-gauge" class="gauge"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Orthographic elevations</h3><span class="sub-inline">every triangle projected flat · shared scale · orange = estimated seat</span></div>
+        <div id="elevations" class="elevations"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Five meshes side by side</h3>
+          <p class="sub">Each column is scaled to its largest value. Click a row to select that mesh.</p>
+          <div id="mesh-matrix" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3>Where the detail is</h3>
+          <p class="sub">Share of each mesh's vertices in 20 height bands, floor (0) to top (1). Peaks show seats, rails and slats.</p>
+          <div id="profile" class="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BODIES -->
+    <section class="tabpanel" id="tab-bodies" role="tabpanel" hidden>
+      <div class="controlbar">
+        <span class="ctl-label">People</span>
+        <div class="segmented" id="sex-seg"><button data-sex="All" class="on">Everyone</button><button data-sex="Female">Women</button><button data-sex="Male">Men</button></div>
+        <span class="ctl-label">Seat height</span>
+        <input type="range" id="seat-slider" min="35" max="55" step="0.5" value="45" aria-label="Seat height in centimetres">
+        <output id="seat-out" class="mono">45.0 cm</output>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Can feet reach the floor?</h3>
+          <p class="sub">Popliteal height (floor to back of knee, seated) + 2.5 cm shoe allowance. Bars left of the line belong to people whose feet would dangle at this seat height.</p>
+          <div id="popliteal" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3>Seat-height fit curve</h3>
+          <p class="sub">Share of people whose feet reach the floor, for every seat height. The dot follows the slider.</p>
+          <div id="fitcurve" class="chart"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Scale the selected mesh to this seat height</h3>
+          <p class="sub">Hypothetical: if the mesh's estimated seat sat at the slider height, how big would the chair be? Reliability depends on how flat the seat is.</p>
+          <div id="scaled" class="scaled"></div>
+        </div>
+        <div class="card">
+          <h3>Hip width vs IKEA chair width</h3>
+          <p class="sub">Seated hip breadth (people) against overall width of IKEA seats. Overall width is an upper bound for seat width.</p>
+          <div id="hipwidth" class="chart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Body proportions: stature vs popliteal height</h3>
+        <p class="sub">One dot per person (every 3rd person drawn for speed). Taller people need higher seats, but the spread at any stature is wide.</p>
+        <div id="bodyscatter" class="chart"></div>
+      </div>
+    </section>
+
+    <!-- MARKET -->
+    <section class="tabpanel" id="tab-market" role="tabpanel" hidden>
+      <div class="controlbar">
+        <span class="ctl-label">Chair type</span>
+        <div class="segmented" id="group-seg">
+          <button data-group="Seat" class="on">Seats</button><button data-group="Table &amp; chair set">Table sets</button><button data-group="Cushion, cover or part">Parts</button><button data-group="All">All</button>
+        </div>
+        <label class="switch"><input type="checkbox" id="online-check"><span></span>Online only</label>
+        <span id="price-chip" class="chip" hidden></span>
+        <span class="count" id="filter-count"></span>
+      </div>
+      <div class="grid-wide">
+        <div class="card">
+          <h3>Height vs width</h3>
+          <p class="sub">Dashed line and band = selected mesh's height ÷ width ±10%. ◆ = mesh scaled to the Bodies-tab seat height. Click a dot to open IKEA. <span id="scatter-count"></span></p>
+          <div id="scatter" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3>Price distribution</h3>
+          <p class="sub">Drag across bars to filter the whole tab by price (SAR, log scale).</p>
+          <div id="hist" class="chart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Where each mesh sits among IKEA chairs</h3>
+        <p class="sub">Each dot is one filtered listing stacked by height ÷ width. Pins are the five meshes; click a pin to select it. <span id="strip-note"></span></p>
+        <div id="strip" class="chart"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Median price by IKEA category</h3>
+          <p class="sub">Bar = median, whisker = middle 50%. Chairs highlighted.</p>
+          <div id="bars" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3>What the IKEA data records</h3>
+          <p class="sub">Share of listings per category with each field. Gaps limit the dimension charts.</p>
+          <div id="quality" class="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SALES -->
+    <section class="tabpanel" id="tab-sales" role="tabpanel" hidden>
+      <div class="controlbar">
+        <span class="ctl-label">Region</span>
+        <div class="segmented" id="region-seg"><button data-region="All" class="on">All</button><button data-region="Central">Central</button><button data-region="East">East</button><button data-region="South">South</button><button data-region="West">West</button></div>
+        <span class="ctl-label">Product</span>
+        <div class="segmented" id="subcat-seg"><button data-sub="Chairs" class="on">Chairs</button><button data-sub="Tables">Tables</button><button data-sub="Bookcases">Bookcases</button><button data-sub="Furnishings">Furnishings</button></div>
+      </div>
+      <div class="card">
+        <h3>Monthly sales and profit</h3>
+        <p class="sub">Bars = sales per month (USD); line = profit per month. Hover a month for details.</p>
+        <div id="monthly" class="chart"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Discounts and profit</h3>
+          <p class="sub">Each dot is one order line, jittered within its discount level. Below the zero line = loss.</p>
+          <div id="discount" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3>Furniture lines compared</h3>
+          <p class="sub">Total sales (bar) and profit margin (dot) for each furniture sub-category in the selected region.</p>
+          <div id="subcats" class="chart"></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Region × customer segment</h3>
+          <p class="sub">Cell colour = profit margin; number = sales. Selected product line only.</p>
+          <div id="heat" class="chart"></div>
+        </div>
+        <div class="card">
+          <h3>Top 10 products by sales</h3>
+          <p class="sub">Bar colour shows profit: orange = loss overall.</p>
+          <div id="topproducts" class="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOURCES -->
+    <section class="tabpanel" id="tab-sources" role="tabpanel" hidden>
+      <div class="card">
+        <h3>How the four sources connect</h3>
+        <p class="sub">Solid arrows are computed links; dashed arrows are stated assumptions. No record is matched across datasets.</p>
+        <div id="flow" class="chart"></div>
+      </div>
+      <div id="source-cards" class="source-cards"></div>
+    </section>
+
+    <footer class="foot">Flask · Three.js 0.160 · D3 7.9 — no mesh is matched to a real product; every unit is labelled.</footer>
+  </main>
+</div>
+
+<div id="tooltip" role="tooltip"></div>
+<script src="{{ url_for('static', filename='js/core.js') }}"></script>
+<script src="{{ url_for('static', filename='js/geometry.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bodies.js') }}"></script>
+<script src="{{ url_for('static', filename='js/market.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sales.js') }}"></script>
+<script src="{{ url_for('static', filename='js/sources.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script type="module" src="{{ url_for('static', filename='viewer.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+[
+  {
+    "id": "meshes",
+    "role": "3D geometry (instructor folder)",
+    "title": "ModelNet40 chair meshes (5 OFF files)",
+    "url": "https://drive.google.com/drive/folders/1i8I1LW76CKk8ZkmxFJRdoC1e-qOMSxCi",
+    "publisher": "Princeton ModelNet40, via the CPS 5745 instructor's Google Drive folder",
+    "version": "ModelNet40 train split, chair_0866/0869/0884/0885/0886",
+    "license": "ModelNet is provided for academic research use.",
+    "downloaded_via": "public Google Drive file links",
+    "download_date": "2026-12-06",
+    "file_bytes": 360641,
+    "sha256": {
+      "chair_0884": "dc6d5168895b5e8b91e25e8e9506554856be8c43b9e87420bb62e978404380aa",
+      "chair_0885": "a5b7251805961d9dc8059b1598f09107f83fc3fb45b30de40e79313685559bc2",
+      "chair_0886": "1f8e4b972088dc7579034e8f93d30c27fcfb6957e8b1494ceca439dcb3e99856",
+      "chair_0866": "0736d01b8e2c883d384e42e9e84bbf3d4496284a63a077e145b62d06ffce7799",
+      "chair_0869": "86f03419c765bc1d6eec5bbd65067ad3bf3b881b0badac52f57ba16c8e9b4275"
+    },
+    "raw_rows": 5,
+    "clean_rows": 5,
+    "units": {
+      "coordinates": "model units; no physical scale"
+    },
+    "columns": [
+      "vertices",
+      "triangles"
+    ],
+    "cleaning": [
+      "Loaded with trimesh process=False (no vertex merging); triangles as imported.",
+      "Seat height estimated from near-horizontal faces (see seat_flat_area_share for reliability)."
+    ],
+    "caveats": [
+      "All five meshes are non-watertight, so no volume is reported.",
+      "Z is the up axis; X is treated as width and Y as depth."
+    ]
+  },
+  {
+    "id": "ikea",
+    "role": "Chair sizes and prices (Kaggle dataset for the assignment)",
+    "url": "https://www.kaggle.com/datasets/ahmedkallam/ikea-sa-furniture-web-scraping",
+    "publisher": "Ahmed_k_Allam on Kaggle",
+    "title": "IKEA Furniture (Saudi Arabia web scrape)",
+    "version": "2 (\"4/20/2020 Version\", updated 2020-04-21)",
+    "license": "Kaggle lists 'Other (specified in description)'; the description gives no open license, only the scraped source ikea.com/sa. Used here for non-commercial coursework.",
+    "mirror_url": "https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-11-03/ikea.csv",
+    "downloaded_via": "TidyTuesday mirror (byte-identical to Kaggle v2)",
+    "download_date": "2026-12-06",
+    "file_bytes": 864710,
+    "sha256": "7ae332a5b8452f558df5360292327dce03ffe63ba261c3812a8c4c53d27acf57",
+    "raw_rows": 3694,
+    "clean_rows": 3694,
+    "chair_rows": 481,
+    "items_listed_in_several_categories": 732,
+    "units": {
+      "price_sar": "Saudi riyal (SAR), prices shown on 2020-04-20",
+      "old_price_sar": "SAR before discount; some are per multi-pack",
+      "width_cm/depth_cm/height_cm": "centimetres, from IKEA product pages; often missing"
+    },
+    "columns": [
+      "item_id",
+      "name",
+      "category",
+      "product_type",
+      "chair_group",
+      "price_sar",
+      "old_price_sar",
+      "old_price_is_pack",
+      "discounted",
+      "sellable_online",
+      "other_colors",
+      "designer",
+      "width_cm",
+      "depth_cm",
+      "height_cm",
+      "link"
+    ],
+    "cleaning": [
+      "Dropped the unnamed scraper index column.",
+      "Collapsed whitespace in short_description; product_type = text before its first comma.",
+      "Parsed old_price 'SR 1,234' to a number; 'No old price' -> empty; flagged '/N pack' prices.",
+      "discounted = an old price exists.",
+      "Replaced 142 designer cells longer than 60 characters (scraped description text) with 'Unknown (scrape error)'.",
+      "Chairs only: chair_group = Seat / Table & chair set / Cushion, cover or part / Other from product_type keywords.",
+      "Kept missing dimensions as empty (no imputation); kept items that appear in several categories because each row is a category listing."
+    ],
+    "caveats": [
+      "No shared identifier with ModelNet40, so no row is matched to a mesh; only unit-free proportions (height / width) are compared.",
+      "Height and width are overall product dimensions, not seat dimensions."
+    ]
+  },
+  {
+    "id": "ansur",
+    "role": "Body measurements that chair seats must fit",
+    "title": "ANSUR II 2012 anthropometric survey (public release)",
+    "url": "https://www.openlab.psu.edu/ansur2/",
+    "publisher": "U.S. Army Natick Soldier RD&E Center; CSV files hosted by Penn State OpenLab",
+    "version": "Public working databases, male (4,082) and female (1,986)",
+    "license": "U.S. Government work released to the public; no copyright restriction stated.",
+    "downloaded_via": "tools.openlab.psu.edu",
+    "download_date": "2026-12-06",
+    "file_bytes": 2977367,
+    "sha256": {
+      "male": "0547aea0170e5293de519389981135e75803f02e6d40c77ace740decc0caac64",
+      "female": "ed7e800aa97a4d42f8286b988be2fe1883a2e789588169db959864b707d1757a"
+    },
+    "raw_rows": 6068,
+    "clean_rows": 6068,
+    "units": {
+      "*_cm": "centimetres (source millimetres / 10)",
+      "weight_kg": "kilograms (source tenths of kg / 10)"
+    },
+    "columns": [
+      "sex",
+      "age",
+      "component",
+      "stature_cm",
+      "sitting_height_cm",
+      "popliteal_height_cm",
+      "hip_breadth_sitting_cm",
+      "buttock_popliteal_cm",
+      "knee_height_sitting_cm",
+      "weight_kg"
+    ],
+    "cleaning": [
+      "Joined the male and female files; kept sex, age, component and 6 seated/standing lengths plus weight.",
+      "Converted millimetres to centimetres and tenths of a kilogram to kilograms.",
+      "Dropped subject IDs, race and birthplace fields (not needed; reduces personal detail).",
+      "Seat-height fit uses popliteal height + 2.5 cm shoe allowance (stated assumption)."
+    ],
+    "caveats": [
+      "U.S. Army personnel, not a general civilian population.",
+      "IKEA lists overall chair height and width, not seat height or seat width."
+    ]
+  },
+  {
+    "id": "superstore",
+    "role": "How chairs sell: sales, discounts and profit",
+    "title": "Superstore Dataset (Tableau sample retail orders)",
+    "url": "https://www.kaggle.com/datasets/vivek468/superstore-dataset-final",
+    "publisher": "Vivek Chowdhury on Kaggle",
+    "version": "1 (updated 2022-02-17)",
+    "license": "Kaggle lists 'Other (specified in description)'. It is the widely used Tableau sample dataset of a fictional U.S. retailer; used here for coursework.",
+    "downloaded_via": "Kaggle public download",
+    "download_date": "2026-12-06",
+    "file_bytes": 2287806,
+    "sha256": "58fb59c63089e564d835e4aabe19d371757de1137a5bf1888243ae386c4b7a97",
+    "raw_rows": 9994,
+    "clean_rows": 2121,
+    "chair_rows": 617,
+    "units": {
+      "sales_usd / profit_usd": "U.S. dollars per order line",
+      "discount": "fraction 0-1",
+      "ship_days": "days from order to ship"
+    },
+    "columns": [
+      "order_id",
+      "order_date",
+      "ship_mode",
+      "ship_days",
+      "segment",
+      "region",
+      "state",
+      "sub_category",
+      "product_name",
+      "sales_usd",
+      "quantity",
+      "discount",
+      "profit_usd"
+    ],
+    "cleaning": [
+      "Kept only Category = Furniture (Bookcases, Chairs, Furnishings, Tables).",
+      "Parsed order and ship dates; added ship_days.",
+      "Dropped customer name, customer ID, postal code and row ID (not needed)."
+    ],
+    "caveats": [
+      "Sample/fictional retailer data: good for patterns, not real market totals.",
+      "Order lines, not products: no chair dimensions, so it is not linked to any mesh."
+    ]
+  }
+]

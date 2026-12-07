@@ -1,0 +1,7 @@
+# web app (all the host needs to serve the page)
+flask>=3.0,<4
+gunicorn>=22
+# data rebuild only: python prepare_data.py
+pandas>=2.0
+numpy>=1.24
+trimesh>=4.4
