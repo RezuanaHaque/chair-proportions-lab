@@ -160,4 +160,5 @@ every download is checked by SHA-256.
    with build `pip install -r requirements.txt` and start `gunicorn app:app --bind 0.0.0.0:$PORT --workers 2`.
 3. Open the public URL, check `/healthz` returns `ok`, then test the mesh selector, the slider and the filters.
 
-Live URL: _add after deploying_
+Live URL: https://chair-proportions-lab.onrender.com  
+Source: https://github.com/RezuanaHaque/chair-proportions-lab
